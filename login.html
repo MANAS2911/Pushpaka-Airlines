@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pushpaka Airlines Login</title>
+    <link rel="stylesheet" href="style.css">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+
+    <script>
+        function validateLogin(event) {
+            event.preventDefault(); 
+            const userId = document.getElementById('userId').value;
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('messageDiv');
+
+            messageDiv.innerText = "";
+            messageDiv.style.display = "none";
+
+            if (!userId || !password) { showError("Both User ID and Password are mandatory."); return; }
+            if (userId.length > 5 || isNaN(userId)) { showError("ID not valid (Must be numeric & max 5 digits)."); return; }
+            if (password.length > 30 || password.length < 6) { showError("Password length must be between 6 and 30."); return; }
+
+            const storedUser = JSON.parse(localStorage.getItem('registeredUser'));
+            
+            // Hardcoded Users (US003)
+            const staticUsers = [
+                { id: "12345", pass: "admin123" },
+                { id: "11111", pass: "pass111" }
+            ];
+
+            let validUser = false;
+            let currentUserName = "Admin";
+
+            for (let u of staticUsers) {
+                if (u.id === userId && u.pass === password) { validUser = true; break; }
+            }
+
+            if (!validUser && storedUser) {
+                if (storedUser.passengerId === userId && storedUser.password === password) {
+                    validUser = true;
+                    currentUserName = storedUser.firstName;
+                }
+            }
+
+            if (validUser) {
+                localStorage.setItem('currentUser', currentUserName);
+                window.location.href = "home.html";
+            } else {
+                showError("Both ID/password not valid"); 
+            }
+        }
+
+        function showError(msg) {
+            const div = document.getElementById('messageDiv');
+            div.innerText = msg;
+            div.style.display = "block";
+            div.style.color = "yellow";
+            div.style.marginBottom = "10px";
+            div.style.fontWeight = "bold";
+        }
+    </script>
+</head>
+<body>
+
+    <h1 class="welcome-header">Welcome to Pushpaka Airlines !!</h1>
+
+    <div class="login-container">
+        <div id="messageDiv" style="display:none;"></div>
+
+        <form onsubmit="validateLogin(event)">
+            <h2>Login to fly in Pushpaka</h2>
+            
+            <div class="input-box">
+                <i class='bx bxs-user'></i>
+                <input type="text" id="userId" placeholder="User ID (Numeric)" maxlength="5">
+            </div>
+
+            <div class="input-box">
+                <i class='bx bxs-lock'></i>
+                <input type="password" id="password" placeholder="Password" maxlength="30">
+            </div>
+
+            <button type="submit" class="btn">Login</button>
+
+            <div class="register-link">
+                <p>New User? <a href="register.html">Register Yourself</a></p>
+            </div>
+        </form>
+    </div>
+
+</body>
+</html>

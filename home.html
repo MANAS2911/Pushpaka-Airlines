@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Airline Dashboard</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: #f4f7f6;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background-color: teal;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .nav-links button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 16px;
+            margin-left: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .nav-links button:hover {
+            text-decoration: underline;
+        }
+
+        /* Header */
+        .header {
+            background-color: white;
+            padding: 20px;
+            text-align: right;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            color: teal;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Content Area */
+        .main-content {
+            padding: 20px;
+            max-width: 900px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.1);
+            min-height: 400px;
+        }
+
+        h2 { color: teal; border-bottom: 2px solid teal; padding-bottom: 10px; }
+
+        /* Sections (Hidden by default logic handled in JS) */
+        .section { display: none; }
+        .active { display: block; }
+
+        /* Forms */
+        .search-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; }
+        select, input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px; }
+        
+        .btn-search {
+            grid-column: span 2;
+            background-color: teal;
+            color: white;
+            padding: 10px;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            border-radius: 5px;
+        }
+
+        /* Trips Sub-nav */
+        .trip-nav { margin-bottom: 20px; border-bottom: 1px solid #ccc; }
+        .trip-nav button {
+            background: none;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .trip-nav button.active-trip { border-bottom: 3px solid teal; color: teal; font-weight: bold; }
+
+        .trip-details {
+            padding: 15px;
+            background: #f9f9f9;
+            border-left: 5px solid teal;
+            margin-top: 10px;
+        }
+
+        /* --- CUSTOM DROPDOWN STYLES (For the Slider Effect) --- */
+        .custom-dropdown {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .dropdown-btn {
+            background-color: white;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dropdown-content {
+            display: none; /* Hidden by default */
+            position: absolute;
+            background-color: white;
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            z-index: 1000; /* Floats on top */
+            
+            /* THIS IS THE SLIDER LOGIC */
+            max-height: 150px; /* limits height to approx 3-4 items */
+            overflow-y: auto;  /* Adds the scrollbar (slider) */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .dropdown-content div {
+            padding: 10px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .dropdown-content div:hover {
+            background-color: teal;
+            color: white;
+        }
+
+        /* Class to show the dropdown */
+        .show {
+            display: block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo" style="font-size: 20px; font-weight: bold;">✈️ Pushpaka Airlines</div>
+        
+        <div class="nav-links">
+            <button onclick="showSection('home')">Home</button>
+            <button onclick="showSection('profile')">My Profile</button>
+            <button onclick="showSection('trips')">My Trips</button>
+            <button onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="header" id="welcomeMsg">Welcome User!!!</div>
+
+    <div class="main-content">
+        
+        <div id="home" class="section active">
+            <h2>Find Your Flight</h2>
+            <div class="search-form">
+                
+                <div class="form-group">
+                    <label>Origin</label>
+                    <div class="custom-dropdown">
+                        <div class="dropdown-btn" onclick="toggleDropdown('originList')">
+                            <span id="originText">Select Origin</span>
+                            <span>▼</span>
+                        </div>
+                        <div id="originList" class="dropdown-content">
+                            <div onclick="selectOption('originText', 'Mumbai (BOM)', 'originList')">Mumbai (BOM)</div>
+                            <div onclick="selectOption('originText', 'Delhi (DEL)', 'originList')">Delhi (DEL)</div>
+                            <div onclick="selectOption('originText', 'Bangalore (BLR)', 'originList')">Bangalore (BLR)</div>
+                            <div onclick="selectOption('originText', 'Chennai (MAA)', 'originList')">Chennai (MAA)</div>
+                            <div onclick="selectOption('originText', 'Kolkata (CCU)', 'originList')">Kolkata (CCU)</div>
+                            <div onclick="selectOption('originText', 'Hyderabad (HYD)', 'originList')">Hyderabad (HYD)</div>
+                            <div onclick="selectOption('originText', 'Pune (PNQ)', 'originList')">Pune (PNQ)</div>
+                            <div onclick="selectOption('originText', 'Ahmedabad (AMD)', 'originList')">Ahmedabad (AMD)</div>
+                            <div onclick="selectOption('originText', 'Jaipur (JAI)', 'originList')">Jaipur (JAI)</div>
+                            <div onclick="selectOption('originText', 'Goa (GOI)', 'originList')">Goa (GOI)</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Destination</label>
+                    <div class="custom-dropdown">
+                        <div class="dropdown-btn" onclick="toggleDropdown('destList')">
+                            <span id="destText">Select Destination</span>
+                            <span>▼</span>
+                        </div>
+                        <div id="destList" class="dropdown-content">
+                            <div onclick="selectOption('destText', 'New York (JFK)', 'destList')">New York (JFK)</div>
+                            <div onclick="selectOption('destText', 'London (LHR)', 'destList')">London (LHR)</div>
+                            <div onclick="selectOption('destText', 'Dubai (DXB)', 'destList')">Dubai (DXB)</div>
+                            <div onclick="selectOption('destText', 'Paris (CDG)', 'destList')">Paris (CDG)</div>
+                            <div onclick="selectOption('destText', 'Singapore (SIN)', 'destList')">Singapore (SIN)</div>
+                            <div onclick="selectOption('destText', 'Tokyo (NRT)', 'destList')">Tokyo (NRT)</div>
+                            <div onclick="selectOption('destText', 'Sydney (SYD)', 'destList')">Sydney (SYD)</div>
+                            <div onclick="selectOption('destText', 'Toronto (YYZ)', 'destList')">Toronto (YYZ)</div>
+                            <div onclick="selectOption('destText', 'Frankfurt (FRA)', 'destList')">Frankfurt (FRA)</div>
+                            <div onclick="selectOption('destText', 'Los Angeles (LAX)', 'destList')">Los Angeles (LAX)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Departure Date</label>
+                    <input type="date">
+                </div>
+
+                <div class="form-group">
+                    <label>Travellers</label>
+                    <input type="number" min="1" value="1">
+                </div>
+
+                <div class="form-group" style="grid-column: span 2;">
+                    <label>Class</label>
+                    <select>
+                        <option>Economy</option>
+                        <option>Business</option>
+                        <option>Executive</option>
+                    </select>
+                </div>
+
+                <button class="btn-search" onclick="validateSearch()">Search Flights</button>
+            </div>
+        </div>
+
+        <div id="profile" class="section">
+            <h2>My Profile</h2>
+            
+            <p><strong>Name:</strong> <span id="dispName">Loading...</span></p>
+            <p><strong>Email:</strong> <span id="dispEmail">Loading...</span></p>
+            <p><strong>Date of Birth:</strong> <span id="dispDob">Loading...</span></p>
+            <p><strong>Contact:</strong> <span id="dispContact">Loading...</span></p>
+            <p><strong>Member Since:</strong> 2026</p>
+            
+            <button onclick="enableEdit()" style="background-color: orange;">Edit</button>
+            <button onclick="saveProfile()" style="background-color: teal;">Save</button>
+        </div>
+
+        <div id="trips" class="section">
+            <h2>My Trips</h2>
+            
+            <div class="trip-nav">
+                <button onclick="showTripTab(this, 'upcoming')" class="active-trip">Upcoming</button>
+                <button onclick="showTripTab(this, 'cancelled')">Cancelled</button>
+                <button onclick="showTripTab(this, 'completed')">Completed</button>
+            </div>
+
+            <div id="upcoming" class="trip-content">
+                <div class="trip-details">
+                    <h4>Flight AI-202 (Upcoming)</h4>
+                    <p><strong>Mumbai -> London</strong> | 12 Jan 2026 | Price: $800</p>
+                </div>
+                <div class="trip-details">
+                    <h4>Flight BA-199 (Upcoming)</h4>
+                    <p><strong>Delhi -> Paris</strong> | 18 Feb 2026 | Price: $750</p>
+                </div>
+                <div class="trip-details">
+                    <h4>Flight EK-505 (Upcoming)</h4>
+                    <p><strong>Bangalore -> Dubai</strong> | 25 Mar 2026 | Price: $400</p>
+                </div>
+            </div>
+
+            <div id="cancelled" class="trip-content" style="display:none;">
+                <div class="trip-details" style="border-left-color: red;">
+                    <h4>Flight AI-001 (Cancelled)</h4>
+                    <p><strong>Delhi -> Pune</strong> | 10 Dec 2025 | Refunded</p>
+                </div>
+                <div class="trip-details" style="border-left-color: red;">
+                    <h4>Flight 6E-444 (Cancelled)</h4>
+                    <p><strong>Mumbai -> Goa</strong> | 05 Nov 2025 | Refund Processed</p>
+                </div>
+                <div class="trip-details" style="border-left-color: red;">
+                    <h4>Flight SG-909 (Cancelled)</h4>
+                    <p><strong>Chennai -> Delhi</strong> | 01 Oct 2025 | Cancelled by Operator</p>
+                </div>
+            </div>
+
+            <div id="completed" class="trip-content" style="display:none;">
+                <div class="trip-details" style="border-left-color: gray;">
+                    <h4>Flight BA-555 (Completed)</h4>
+                    <p><strong>London -> New York</strong> | 01 Nov 2025 | Landed on Time</p>
+                </div>
+                <div class="trip-details" style="border-left-color: gray;">
+                    <h4>Flight LH-777 (Completed)</h4>
+                    <p><strong>Frankfurt -> Mumbai</strong> | 15 Aug 2025 | Landed on Time</p>
+                </div>
+                <div class="trip-details" style="border-left-color: gray;">
+                    <h4>Flight QF-101 (Completed)</h4>
+                    <p><strong>Sydney -> Delhi</strong> | 10 Jan 2025 | Delayed 1 hr</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Load User Data on Startup
+        window.onload = function() {
+            // 1. Get the full object we saved in register.js
+            const storedData = localStorage.getItem('registeredUser');
+            
+            if (storedData) {
+                const user = JSON.parse(storedData);
+                
+                // Update Welcome Message
+                document.getElementById('welcomeMsg').innerText = "Welcome " + user.firstName + "!!!";
+                
+                // Update Profile Section with REAL data
+                document.getElementById('dispName').innerText = user.firstName + " " + user.lastName;
+                document.getElementById('dispEmail').innerText = user.email;
+                document.getElementById('dispDob').innerText = user.dob;
+                document.getElementById('dispContact').innerText = user.contact;
+            } else {
+                // Fallback if no one registered yet (e.g. Admin login)
+                document.getElementById('welcomeMsg').innerText = "Welcome Admin!!!";
+                document.getElementById('dispName').innerText = "Admin User";
+                document.getElementById('dispEmail').innerText = "admin@airlines.com";
+            }
+        };
+
+        // --- FUNCTION TO ENABLE EDITING ---
+        function enableEdit() {
+            // List of IDs we want to edit
+            const ids = ['dispName', 'dispEmail', 'dispDob', 'dispContact'];
+            
+            ids.forEach(id => {
+                const element = document.getElementById(id);
+                // Make text editable
+                element.contentEditable = "true";
+                // Add styling so user knows they can type here
+                element.style.border = "1px solid teal";
+                element.style.padding = "5px";
+                element.style.backgroundColor = "#fff";
+                element.style.borderRadius = "5px";
+            });
+            
+            // Focus on the Name field immediately
+            document.getElementById('dispName').focus();
+            alert("Edit Mode Enabled: You can now click on the details to change them.");
+        }
+
+        // --- FUNCTION TO SAVE CHANGES PERMANENTLY ---
+        // --- FUNCTION TO SAVE CHANGES (Now with Validation!) ---
+        // --- FUNCTION TO SAVE CHANGES (Now with FINAL "PERFECT" SECURITY) ---
+        // --- FUNCTION TO SAVE CHANGES (Corrected for Duplicate Names) ---
+        function saveProfile() {
+            // 1. Get the values the user typed
+            const newName = document.getElementById('dispName').innerText.trim();
+            const newEmail = document.getElementById('dispEmail').innerText.trim();
+            const newDob = document.getElementById('dispDob').innerText.trim();
+            const newContact = document.getElementById('dispContact').innerText.trim();
+
+            // --- SECURITY DEFINITIONS ---
+            const junkWords = ['test', 'demo', 'admin', 'user', 'fart', 'stupid', 'dummy', 'abcd', 'xyz', 'qwer', 'asdf', 'rrrr'];
+            const allowedDomains = [
+                'gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 
+                'icloud.com', 'tcs.com', 'rediffmail.com'
+            ];
+
+            // --- A. NAME VALIDATION ---
+            const namePattern = /^[A-Za-z\s]+$/;
+            if (!namePattern.test(newName)) {
+                alert("Error: Name must contain only alphabets.");
+                return;
+            }
+
+            // Split name into parts (e.g. "Rahul" "Kumar")
+            const nameParts = newName.split(" ").filter(part => part.length > 0);
+            
+            if (nameParts.length < 1) { alert("Error: Name cannot be empty."); return; }
+
+            // --- NEW: CHECK IF FIRST & LAST NAME ARE SAME ---
+            // If user typed 2 words (e.g. "Rahul Rahul"), block it.
+            if (nameParts.length >= 2) {
+                if (nameParts[0].toLowerCase() === nameParts[1].toLowerCase()) {
+                    alert("Error: First Name and Last Name cannot be the same.");
+                    return;
+                }
+            }
+
+            // Check individual parts for junk/spam
+            for (let part of nameParts) {
+                // Junk Word Check
+                if (junkWords.includes(part.toLowerCase())) {
+                    alert("Error: Please enter a proper, real name (" + part + " is not allowed).");
+                    return;
+                }
+                // Consonant Smash (e.g. "trrrrq")
+                if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(part)) {
+                    alert("Error: Name looks unpronounceable (too many consonants).");
+                    return;
+                }
+                // Repeating Chars (e.g. "aaaa")
+                if (/(.)\1\1/.test(part)) {
+                    alert("Error: Name looks fake (repeating characters).");
+                    return;
+                }
+            }
+
+            // --- B. DATE & AGE VALIDATION ---
+            const dobDate = new Date(newDob);
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            if (isNaN(dobDate.getTime())) { alert("Error: Invalid Date format."); return; }
+            if (dobDate >= today) { alert("Error: Date cannot be in the future."); return; }
+
+            // Age Calculation (Must be 18+)
+            let age = today.getFullYear() - dobDate.getFullYear();
+            const monthDiff = today.getMonth() - dobDate.getMonth();
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dobDate.getDate())) {
+                age--;
+            }
+            if (age < 18) {
+                alert("Error: You must be at least 18 years old (Current Age: " + age + ").");
+                return;
+            }
+
+            // --- C. EMAIL VALIDATION (Strict Whitelist) ---
+            if (!newEmail.includes('@')) { alert("Error: Email missing '@'."); return; }
+            const emailParts = newEmail.split('@');
+            const userPart = emailParts[0];
+            const domainPart = emailParts[1].toLowerCase();
+
+            if (/^\d+$/.test(userPart)) { alert("Error: Email username cannot be only numbers."); return; }
+
+            // WHITELIST CHECK
+            if (!allowedDomains.includes(domainPart)) {
+                alert("Error: Domain '" + domainPart + "' is not supported. Please use gmail.com, tcs.com, etc.");
+                return;
+            }
+
+            // --- D. CONTACT VALIDATION ---
+            if (!/^[6-9]\d{9}$/.test(newContact)) {
+                alert("Error: Enter valid Mobile Number (Starts with 6-9, 10 digits).");
+                return;
+            }
+            if (/(.)\1{5,}/.test(newContact)) {
+                alert("Error: Mobile number cannot have repeated digits.");
+                return;
+            }
+
+            // --- IF EVERYTHING IS CORRECT, NOW WE SAVE ---
+
+            // 2. Lock the fields
+            const ids = ['dispName', 'dispEmail', 'dispDob', 'dispContact'];
+            ids.forEach(id => {
+                const element = document.getElementById(id);
+                element.contentEditable = "false";
+                element.style.border = "none";
+                element.style.padding = "0";
+                element.style.backgroundColor = "transparent";
+            });
+
+            // 3. Update LocalStorage
+            const storedData = localStorage.getItem('registeredUser');
+            if (storedData) {
+                const user = JSON.parse(storedData);
+                
+                user.firstName = nameParts[0] || user.firstName;
+                user.lastName = nameParts.slice(1).join(" ") || user.lastName;
+                
+                user.email = newEmail;
+                user.dob = newDob;
+                user.contact = newContact;
+
+                localStorage.setItem('registeredUser', JSON.stringify(user));
+                document.getElementById('welcomeMsg').innerText = "Welcome " + user.firstName + "!!!";
+            }
+
+            alert("Profile Updated Successfully!");
+        }
+
+        // Section Switching Logic
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            // Show selected
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // Trip Tab Logic
+        // --- UPDATED TRIP TAB LOGIC ---
+        function showTripTab(buttonClicked, tabId) {
+            // 1. Hide all trip contents (The old logic)
+            document.querySelectorAll('.trip-content').forEach(t => t.style.display = 'none');
+            // Show the selected trip content
+            document.getElementById(tabId).style.display = 'block';
+
+            // 2. NEW: Update the Button Styles (The Fix)
+            // First, remove the 'active-trip' class from ALL buttons
+            const navButtons = document.querySelectorAll('.trip-nav button');
+            navButtons.forEach(btn => btn.classList.remove('active-trip'));
+
+            // Then, add the class ONLY to the button we just clicked
+            buttonClicked.classList.add('active-trip');
+        }
+
+        // Logout
+        function logout() {
+            window.location.href = "login.html";
+        }
+
+        // --- CUSTOM DROPDOWN LOGIC ---
+        
+        // 1. Toggle visibility of the list
+        function toggleDropdown(listId) {
+            // Close all other dropdowns first
+            closeAllDropdowns();
+            // Toggle the one we clicked
+            document.getElementById(listId).classList.toggle("show");
+        }
+
+        // 2. Handle selection of an option
+        function selectOption(displayId, value, listId) {
+            // Update the visible text (e.g., "Select Origin" becomes "Mumbai")
+            document.getElementById(displayId).innerText = value;
+            document.getElementById(displayId).style.color = "black"; // Make text dark
+            // Close the list
+            document.getElementById(listId).classList.remove("show");
+        }
+
+        // 3. Close dropdowns if clicking outside
+        function closeAllDropdowns() {
+            const dropdowns = document.getElementsByClassName("dropdown-content");
+            for (let i = 0; i < dropdowns.length; i++) {
+                dropdowns[i].classList.remove('show');
+            }
+        }
+
+        // Add Event Listener to close dropdown when clicking anywhere else on page
+        window.onclick = function(event) {
+            if (!event.target.matches('.dropdown-btn') && !event.target.matches('.dropdown-btn span')) {
+                closeAllDropdowns();
+            }
+        }
+
+        // --- SEARCH VALIDATION FUNCTION ---
+        function validateSearch() {
+            // 1. Get the values from our Custom Dropdowns
+            // We read the text inside the spans we created earlier
+            const origin = document.getElementById('originText').innerText;
+            const destination = document.getElementById('destText').innerText;
+            
+            // Get standard input values
+            // Note: We need to give the date input an ID first to grab it easily
+            const dateInput = document.querySelector('input[type="date"]'); 
+            const dateVal = dateInput.value;
+
+            // 2. CHECK: Did user select Origin?
+            if (origin.includes("Select Origin")) {
+                alert("Error: Please select an Origin city.");
+                return;
+            }
+
+            // 3. CHECK: Did user select Destination?
+            if (destination.includes("Select Destination")) {
+                alert("Error: Please select a Destination city.");
+                return;
+            }
+
+            // 4. CHECK: Are they the same?
+            if (origin === destination) {
+                alert("Error: Origin and Destination cannot be the same!");
+                return;
+            }
+
+            // 5. CHECK: Is Date empty?
+            if (!dateVal) {
+                alert("Error: Please select a Departure Date.");
+                return;
+            }
+            
+            // 6. CHECK: Is Date in the past?
+            const selectedDate = new Date(dateVal);
+            const today = new Date();
+            today.setHours(0,0,0,0); // Remove time part for fair comparison
+            
+            if (selectedDate < today) {
+                alert("Error: You cannot select a past date.");
+                return;
+            }
+
+            // === IF ALL GOOD ===
+            alert("Validation Successful! Searching for flights from " + origin + " to " + destination + "...");
+            // (Optional) Here you could redirect to a results page if you had one
+        }
+
+    </script>
+</body>
+</html>

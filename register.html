@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Passenger Registration</title>
+    <script src="register.js" defer></script>
+    
+    <style>
+        body {
+            background-color: teal;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: #f0f0f0;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            text-align: center;
+            color: black;
+        }
+
+        h2 { margin-bottom: 25px; color: #333; }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #555; }
+
+        input, textarea {
+            width: 95%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        
+        textarea { resize: vertical; }
+
+        /* --- BUTTON STYLES --- */
+        .btn-group {
+            margin-top: 25px;
+            display: flex;
+            justify-content: center;
+            gap: 10px; /* Space between buttons */
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        #btnRegister {
+            background-color: DodgerBlue;
+            color: white;
+        }
+        #btnRegister:hover { background-color: #0047AB; }
+
+        /* Login Button (Teal to match theme) */
+        #btnLogin {
+            background-color: teal;
+            color: white;
+        }
+        #btnLogin:hover { background-color: #006666; }
+
+        /* Reset Button (Gray - kept last) */
+        #btnReset {
+            background-color: #666;
+            color: white;
+        }
+        #btnReset:hover { background-color: #444; }
+
+        /* Success Message Area */
+        #successMessage {
+            color: green;
+            margin-top: 20px;
+            font-weight: bold;
+            display: none;
+            padding: 10px;
+            border: 1px dashed green;
+            background-color: #eaffea;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Passenger Registration</h2>
+        
+        <form id="regForm">
+            <div class="form-group">
+                <label>First Name</label>
+                <input type="text" id="fname" maxlength="50" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Last Name</label>
+                <input type="text" id="lname" maxlength="50" required>
+            </div>
+
+            <div class="form-group">
+                <label>Date of Birth</label>
+                <input type="date" id="dob" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email ID</label>
+                <input type="email" id="email" required>
+            </div>
+
+            <div class="form-group">
+                <label>Address</label>
+                <textarea id="address" maxlength="100" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Contact Number</label>
+                <input type="number" id="contact" oninput="if(this.value.length>10) this.value=this.value.slice(0,10)" required>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" id="btnRegister" onclick="validateAndRegister()">Register</button>
+                <button type="button" id="btnLogin" onclick="window.location.href='login.html'">Login</button>
+                <button type="button" id="btnReset" onclick="confirmReset()">Reset</button>
+            </div>
+        </form>
+
+        <div id="successMessage">
+            "Passenger Registration is successful." <br>
+            <span id="genDetails" style="color: black; font-weight: normal;"></span>
+        </div>
+    </div>
+
+</body>
+</html>
